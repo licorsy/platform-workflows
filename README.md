@@ -116,6 +116,7 @@ keeps serving the previous version silently and indefinitely.
 ```yaml
 on:
   schedule: [{ cron: '<minute> <hour> * * *' }]  # pick your own offset — see below
+  release: { types: [published] }                # runs right after each release
   workflow_dispatch: {}
 
 jobs:
@@ -145,9 +146,19 @@ this organization:
    `CHANGELOG.md` `[Unreleased]` section is not empty — correct about *where* it points, wrong
    about *what* it claims to contain. Only checked once modes 1–3 already found nothing wrong.
 
-**Scheduled, not on push to `main`** — tagging happens *after* the merge, so a
-push-triggered run would fail every release by construction and train everyone to
-ignore it.
+**Scheduled plus `release: published`, not on push to `main`** — tagging happens *after* the
+merge, so a push-triggered run would fail every release by construction and train everyone to
+ignore it. `release: published` fires at the end of the release flow (`/promote-window` tags,
+moves the floating tag, then publishes the GitHub Release), so it checks the release the moment
+it exists. A promotion to `main` with no release at all is caught by the next scheduled run.
+
+**GitHub disables scheduled workflows after 60 days without activity** on the default branch
+of a public repository. The workflow then shows `disabled_inactivity` and stops running
+without any notice — between October and November 2026 that silenced this check, and
+Scorecard, in four repositories whose last runs had failed. Check with
+`gh workflow list --all` (look for `disabled_inactivity`), and re-enable with
+`gh workflow enable "<name>"`. The `release` trigger keeps the check running at each release,
+but only commits to the default branch reset the 60-day clock.
 
 Note on mode 3: it has to be read off the tag's immediate target via `git cat-file tag`.
 `^{}` peels recursively and always lands on a commit, so a check written against it can

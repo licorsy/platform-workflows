@@ -106,6 +106,12 @@ own config — and re-checking it here would fork those rules by workflow. What 
 catches is a repository that simply never received one of the files, which is what happened
 before `init-governance.sh` learned to write `.claude/settings.json`.
 
+**Self-only today.** The only caller is this repository's own `pr-checks.yml`, which runs it
+against itself in `strict` mode. No other repository calls it: the plugins and the template
+receive the six artifacts from `git-governance`'s `init-governance.sh`, so a caller there would
+re-check what the scaffold already writes. It is the reusable form for a repository adopted
+*outside* that scaffold, where nothing else guarantees the files exist.
+
 ### `release-integrity.yml`
 
 Answers one question: **does what consumers receive match what is on `main`?** For a
@@ -165,10 +171,12 @@ Note on mode 3: it has to be read off the tag's immediate target via `git cat-fi
 never fire — which is exactly what the first version of this check did, and what testing
 caught.
 
-### `release.yml`
+### `release.yml` (deprecated)
 
-Reusable semantic-release workflow (Node 20 + `semantic-release-action@v4`) for repos with a
-`package.json`-based release setup. Scaffolded here; not yet wired into any caller.
+**Deprecated since 2026-11-28 (#43); do not add callers.** Reusable semantic-release workflow
+(Node 24 + `semantic-release-action@v4`) for repos with a `package.json`-based release setup.
+No repository calls it, and none uses semantic-release: the plugins cut releases by tag through
+`git-governance`'s `/promote-window`. It stays only until its deletion is decided.
 
 ```yaml
 jobs:

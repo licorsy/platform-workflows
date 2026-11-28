@@ -133,4 +133,11 @@ jobs:
   # repository's README, ci-security.yml (issue #35).
   ci-security:
     uses: licorsy/platform-workflows/.github/workflows/ci-security.yml@v1
+    # Since v1.3.2 the nested secret-scanning job asks for pull-requests: read.
+    # With the repository's default token set to read-only, a caller that
+    # grants nothing gives it `none`, and the whole run ends in
+    # startup_failure ("is only allowed 'pull-requests: none'").
+    permissions:
+      contents: read
+      pull-requests: read
     secrets: inherit

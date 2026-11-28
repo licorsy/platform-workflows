@@ -106,6 +106,12 @@ own config — and re-checking it here would fork those rules by workflow. What 
 catches is a repository that simply never received one of the files, which is what happened
 before `init-governance.sh` learned to write `.claude/settings.json`.
 
+**Self-only today.** The only caller is this repository's own `pr-checks.yml`, which runs it
+against itself in `strict` mode. No other repository calls it: the plugins and the template
+receive the six artifacts from `git-governance`'s `init-governance.sh`, so a caller there would
+re-check what the scaffold already writes. It is the reusable form for a repository adopted
+*outside* that scaffold, where nothing else guarantees the files exist.
+
 ### `release-integrity.yml`
 
 Answers one question: **does what consumers receive match what is on `main`?** For a
@@ -116,6 +122,7 @@ keeps serving the previous version silently and indefinitely.
 ```yaml
 on:
   schedule: [{ cron: '<minute> <hour> * * *' }]  # pick your own offset — see below
+  release: { types: [published] }                # runs right after each release
   workflow_dispatch: {}
 
 jobs:
@@ -145,19 +152,31 @@ this organization:
    `CHANGELOG.md` `[Unreleased]` section is not empty — correct about *where* it points, wrong
    about *what* it claims to contain. Only checked once modes 1–3 already found nothing wrong.
 
-**Scheduled, not on push to `main`** — tagging happens *after* the merge, so a
-push-triggered run would fail every release by construction and train everyone to
-ignore it.
+**Scheduled plus `release: published`, not on push to `main`** — tagging happens *after* the
+merge, so a push-triggered run would fail every release by construction and train everyone to
+ignore it. `release: published` fires at the end of the release flow (`/promote-window` tags,
+moves the floating tag, then publishes the GitHub Release), so it checks the release the moment
+it exists. A promotion to `main` with no release at all is caught by the next scheduled run.
+
+**GitHub disables scheduled workflows after 60 days without activity** on the default branch
+of a public repository. The workflow then shows `disabled_inactivity` and stops running
+without any notice — between October and November 2026 that silenced this check, and
+Scorecard, in four repositories whose last runs had failed. Check with
+`gh workflow list --all` (look for `disabled_inactivity`), and re-enable with
+`gh workflow enable "<name>"`. The `release` trigger keeps the check running at each release,
+but only commits to the default branch reset the 60-day clock.
 
 Note on mode 3: it has to be read off the tag's immediate target via `git cat-file tag`.
 `^{}` peels recursively and always lands on a commit, so a check written against it can
 never fire — which is exactly what the first version of this check did, and what testing
 caught.
 
-### `release.yml`
+### `release.yml` (deprecated)
 
-Reusable semantic-release workflow (Node 20 + `semantic-release-action@v4`) for repos with a
-`package.json`-based release setup. Scaffolded here; not yet wired into any caller.
+**Deprecated since 2026-11-28 (#43); do not add callers.** Reusable semantic-release workflow
+(Node 24 + `semantic-release-action@v4`) for repos with a `package.json`-based release setup.
+No repository calls it, and none uses semantic-release: the plugins cut releases by tag through
+`git-governance`'s `/promote-window`. It stays only until its deletion is decided.
 
 ```yaml
 jobs:

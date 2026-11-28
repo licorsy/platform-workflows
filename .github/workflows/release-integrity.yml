@@ -41,9 +41,13 @@ name: Release Integrity
 # calls this workflow today, wired ahead of need the same way dependency-review
 # was in known gap 9.
 #
-# Deliberately scheduled rather than triggered on push to `main`: tagging
-# happens *after* the merge, so a push-triggered run would fail every release by
-# construction and train everyone to ignore it.
+# Callers run it on a schedule plus `release: published`, never on push to
+# `main`: tagging happens *after* the merge, so a push-triggered run would fail
+# every release by construction and train everyone to ignore it. The release
+# event fires after the tags are in place, so it checks each release at once;
+# the schedule catches a promotion that never got a release. GitHub disables
+# a scheduled workflow after 60 days without default-branch activity — see the
+# README.
 
 on:
   workflow_call:

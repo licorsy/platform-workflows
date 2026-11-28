@@ -1,5 +1,11 @@
 name: Release
 
+# DEPRECATED (2026-11-28, issue #43). No repository calls this workflow, and
+# none uses semantic-release: the plugins cut releases by tag through
+# git-governance's /promote-window. Kept only until its deletion is decided;
+# do not add new callers. Node moved to 24 (20 is end-of-life since
+# 2026-04-30) so the file is not also stale while it waits.
+#
 # GITHUB_TOKEN is deliberately NOT declared under `workflow_call.secrets`. It is
 # a reserved name: declaring it makes the file invalid, and an invalid workflow
 # file does not fail quietly — GitHub emits a red startup-failure run on every
@@ -20,7 +26,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - uses: cycjimmy/semantic-release-action@v4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

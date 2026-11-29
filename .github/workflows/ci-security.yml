@@ -2,6 +2,14 @@ name: CI Security
 
 on:
   workflow_call:
+    inputs:
+      dependency-review:
+        description: >-
+          Run dependency-review on PRs into staging/main. Set false on a private
+          repository without GitHub Advanced Security (any private repo on GitHub
+          Free), where the action can only fail with "not supported".
+        type: boolean
+        default: true
     secrets:
       GITLEAKS_LICENSE:
         required: false
@@ -9,7 +17,7 @@ on:
 jobs:
   dependency-review:
     name: dependency-review
-    if: github.base_ref == 'staging' || github.base_ref == 'main'
+    if: inputs.dependency-review && (github.base_ref == 'staging' || github.base_ref == 'main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

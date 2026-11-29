@@ -49,10 +49,14 @@ need one. Get a free key at [gitleaks.io](https://gitleaks.io), set it once as a
 `GITLEAKS_LICENSE` secret, and pass it through with `secrets: inherit` so every caller picks it
 up without repeating the key per repo.
 
-**Private callers on GitHub Free** need two more things (issue #35):
+**Private callers on GitHub Free** need three more things (issue #35):
 
 - **The secret at repository level.** On GitHub Free, org secrets do not reach private repos,
   so the org-level key arrives empty there. Set the same `GITLEAKS_LICENSE` on the private repo.
+- **`dependency-review: false`.** Dependency review needs the dependency graph with GitHub
+  Advanced Security, which a private repo on GitHub Free cannot enable, so the job fails with
+  "Dependency review is not supported on this repository" on every promotion PR. Pass
+  `with: { dependency-review: false }` to skip it; the default (`true`) keeps it everywhere else.
 - **`pull-requests: read` on the calling job.** `gitleaks-action` lists the PR's commits, and a
   private repo refuses that call without this permission (public repos answer it
   unauthenticated, which is why public callers never see the failure). The `secret-scanning`
@@ -70,6 +74,8 @@ jobs:
     permissions:          # required on private repos with the restricted default token
       contents: read
       pull-requests: read
+    # with:
+    #   dependency-review: false   # private repo on GitHub Free (no Advanced Security)
     secrets: inherit
 ```
 

@@ -1,10 +1,10 @@
 name: Release Integrity
 
 # Answers one question: does what consumers actually receive match what is on
-# `main`? For a Claude Code plugin the answer is not obvious, because
-# `init-governance.sh` copies from the installed plugin cache and the cache
-# resolves tags — so work merged to `main` without a release keeps serving the
-# previous version, silently and indefinitely.
+# `main`? For a Claude Code plugin the answer is not obvious: consumers install
+# by marketplace name from the default branch and get a new copy only when
+# `plugin.json`'s `version` changes, so work merged to `main` without a bump and
+# its release keeps serving the previous copy, silently.
 #
 # That is not hypothetical. It happened once in licorsy/git-governance: seven
 # commits past v1.1.0 with no bump, and two repositories were scaffolded with a

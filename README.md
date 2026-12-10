@@ -114,16 +114,16 @@ before `init-governance.sh` learned to write `.claude/settings.json`.
 
 **Self-only today.** The only caller is this repository's own `pr-checks.yml`, which runs it
 against itself in `strict` mode. No other repository calls it: the plugins and the template
-receive the six artifacts from `git-governance`'s `init-governance.sh`, so a caller there would
-re-check what the scaffold already writes. It is the reusable form for a repository adopted
+receive five of the six artifacts from `git-governance`'s `init-governance.sh` and the sixth,
+`.docgov.config.js`, from `docgov init`. It is the reusable form for a repository adopted
 *outside* that scaffold, where nothing else guarantees the files exist.
 
 ### `release-integrity.yml`
 
 Answers one question: **does what consumers receive match what is on `main`?** For a
-Claude Code plugin that isn't obvious — `init-governance.sh` copies from the installed
-plugin cache, and the cache resolves tags, so work merged to `main` without a release
-keeps serving the previous version silently and indefinitely.
+Claude Code plugin that isn't obvious — consumers install by marketplace name from the
+default branch and get a new copy only when `plugin.json`'s `version` changes, so work merged
+to `main` without a bump and its release keeps serving the previous copy silently.
 
 ```yaml
 on:
@@ -180,7 +180,7 @@ caught.
 ### `release.yml` (deprecated)
 
 **Deprecated since 2026-11-28 (#43); do not add callers.** Reusable semantic-release workflow
-(Node 24 + `semantic-release-action@v4`) for repos with a `package.json`-based release setup.
+(Node 24 + `cycjimmy/semantic-release-action` v8.1.4) for repos with a `package.json`-based release setup.
 No repository calls it, and none uses semantic-release: the plugins cut releases by tag through
 `git-governance`'s `/promote-window`. It stays only until its deletion is decided.
 

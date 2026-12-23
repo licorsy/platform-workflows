@@ -68,6 +68,9 @@ on:
         type: string
         default: 'CHANGELOG.md'
 
+permissions:
+  contents: read
+
 jobs:
   release-integrity:
     name: release-integrity

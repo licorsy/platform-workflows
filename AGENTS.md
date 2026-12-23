@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model, per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.7.1"
+version: "2.8.1"
 created: 2026-08-01
-updated: 2026-12-10
+updated: 2026-12-23
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -98,6 +98,12 @@ promoted commits into a new one, so `staging` stops sharing history with
 stays available into `develop` for work branches whose intermediate commits
 carry no value. Rebase-merge is disabled at the repository level: it offers
 nothing this model needs and rewrites committer metadata on the way in.
+
+### Parallel sessions
+
+One editor window per folder, and commits with explicit paths, never
+`git add -A`. A second simultaneous session works in its own `git worktree` and
+removes it after the merge; the rule is in `agents/git-governance-advisor.md`.
 
 ### Branch lifecycle
 
